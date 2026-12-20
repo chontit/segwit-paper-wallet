@@ -1,0 +1,4 @@
+# Keep bytes identical on every OS so SHA-256 and PGP checks always match
+*.html -text
+SHA256SUMS* -text
+*.asc -text
