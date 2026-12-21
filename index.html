@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!--
-  SegWit Paper Wallet v1.0.0 — © 2026 Chollatis Bitcoiner. | Don't Trust, Verify. Powered by Claude AI
+  SegWit Paper Wallet v1.1.0 — © 2026 Chollatis Bitcoiner. | Don't Trust, Verify. Powered by Claude AI
   Bitcoin paper wallet แบบ Native SegWit (P2WPKH, bc1q…) ไฟล์เดียว ทำงานออฟไลน์ทั้งหมด
 
   ลำดับการคำนวณ
@@ -53,6 +53,10 @@ textarea{font:500 14px/1.6 'PW Mono',monospace;resize:vertical;min-height:82px}#
 .count{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin-bottom:10px;font-variant-numeric:tabular-nums}
 #pad{position:relative;height:230px;border:1px dashed var(--mut);border-radius:8px;background:#0a1218;touch-action:none;cursor:crosshair;overflow:hidden}
 #pad canvas{width:100%;height:100%;display:block}#pad span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;color:var(--mut);padding:20px}#pad.done canvas{opacity:.28}#pad.done span{color:var(--ok)}
+/* ช่องรหัสผ่านพร้อมปุ่มลูกตา */
+.pw{position:relative}.pw input{padding-right:46px}
+.eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:34px;padding:0;background:none;border:0;color:var(--mut)}
+.eye:hover:not(:disabled){color:var(--tx)}.eye.on{color:var(--or)}.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h3{font-size:16px;margin:0 0 8px}label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:8px 0}label.chk input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--or);flex:none}label.chk small{display:block;color:var(--mut);font-size:13.5px;line-height:1.5}
 .err{color:var(--er)}.good{color:var(--ok)}.warn{color:var(--wa)}.msg:empty{display:none}.msg{margin:10px 0 0}
 dl{margin:0}dt{font-size:13px;color:var(--mut);margin-top:12px;display:flex;align-items:center;gap:8px}dt:first-child{margin-top:0}dd{margin:2px 0 0;font-size:16px;line-height:1.55}dd em{font-style:normal;color:var(--or)}
@@ -131,8 +135,10 @@ aside{position:sticky;top:14px}.tabs{display:flex;gap:6px;margin-bottom:10px}.ta
     </dl>
     <details id="proof"><summary>ตรวจที่มาของกุญแจทีละขั้น</summary><div id="proofBody"></div></details>
     <details id="lock"><summary id="lockSum">ล็อก Private Key ด้วยรหัสผ่าน (BIP38)</summary>
-      <p class="mut">ถ้ากระดาษหาย คนเก็บได้ต้องรู้รหัสผ่านด้วยจึงย้ายเหรียญได้ แนะนำวลีสุ่ม 6 คำขึ้นไป ถ้าลืมรหัสผ่าน เหรียญจะหายถาวร</p>
-      <div class="form"><label>รหัสผ่าน<input type="password" id="pw1" autocomplete="new-password"></label><label>ยืนยันอีกครั้ง<input type="password" id="pw2" autocomplete="new-password"></label></div>
+      <p class="mut">ถ้ากระดาษหาย คนเก็บได้ต้องรู้รหัสผ่านด้วยจึงย้ายเหรียญได้ รหัสสั้นอย่าง PIN 4 หลักก็ใช้ได้ แต่ยิ่งสั้นยิ่งเดาง่าย แนะนำวลีสุ่ม 6 คำขึ้นไป ถ้าลืมรหัสผ่าน เหรียญจะหายถาวร</p>
+      <div class="form"><label>รหัสผ่าน<span class="pw"><input type="password" spellcheck="false" autocapitalize="off" id="pw1" autocomplete="new-password"><button type="button" class="eye"></button></span></label><label>ยืนยันอีกครั้ง<span class="pw"><input type="password" spellcheck="false" autocapitalize="off" id="pw2" autocomplete="new-password"><button type="button" class="eye"></button></span></label></div>
+      <p class="msg" id="pwMeter" aria-live="polite"></p>
+      <label class="chk" id="pwRiskBox" hidden><input type="checkbox" id="pwRisk"><span>เข้าใจแล้วว่ารหัสนี้เดาได้ และยังต้องการใช้<small>คนที่เก็บกระดาษได้และรู้วิธี อาจย้ายเหรียญออกได้</small></span></label>
       <div class="row" style="margin-top:10px"><button id="enc">ล็อกกุญแจ</button><button class="quiet" id="unenc" hidden>ยกเลิกการล็อก</button></div>
       <p class="msg" id="encMsg" role="status"></p>
     </details></div>
@@ -140,6 +146,7 @@ aside{position:sticky;top:14px}.tabs{display:flex;gap:6px;margin-bottom:10px}.ta
 
   <section>
     <h2><i>3</i>ออกแบบกระดาษ</h2>
+    <div class="tabs" id="tgroup" role="group" aria-label="หมวดลาย"></div>
     <div class="themes" id="themes" role="group" aria-label="ลายกระดาษ"></div>
     <div class="sizes" id="sizes" role="group" aria-label="ขนาดเมื่อพับเสร็จ"></div>
     <div class="form">
@@ -169,8 +176,8 @@ aside{position:sticky;top:14px}.tabs{display:flex;gap:6px;margin-bottom:10px}.ta
     <div class="pane" style="margin-top:18px">
       <h3>บันทึกเป็น PDF แบบมีรหัสผ่าน</h3>
       <p class="mut">ต้องใส่รหัสทุกครั้งที่เปิดไฟล์ (AES-256) แต่กระดาษที่พิมพ์จากไฟล์ไม่มีรหัส ใครเห็น Private Key ก็ย้ายเหรียญได้ เว้นแต่จะล็อก BIP38 ไว้ด้วย</p>
-      <div class="form"><label>รหัสเปิดไฟล์ PDF<input type="password" id="pdf1" autocomplete="new-password" spellcheck="false"></label><label>ยืนยันอีกครั้ง<input type="password" id="pdf2" autocomplete="new-password" spellcheck="false"></label></div>
-      <div class="row" style="margin-top:10px"><button id="pdfRnd">สุ่มรหัสให้</button><label class="chk" style="margin:0"><input type="checkbox" id="pdfEye"><span>แสดงรหัส</span></label></div>
+      <div class="form"><label>รหัสเปิดไฟล์ PDF<span class="pw"><input type="password" autocapitalize="off" id="pdf1" autocomplete="new-password" spellcheck="false"><button type="button" class="eye"></button></span></label><label>ยืนยันอีกครั้ง<span class="pw"><input type="password" autocapitalize="off" id="pdf2" autocomplete="new-password" spellcheck="false"><button type="button" class="eye"></button></span></label></div>
+      <div class="row" style="margin-top:10px"><button id="pdfRnd">สุ่มรหัสให้</button></div>
       <p class="mut" style="margin:10px 0 0">คนที่ได้ไฟล์ไปเดารหัสแบบออฟไลน์ได้เร็วกว่า BIP38 มาก แนะนำให้ใช้รหัสที่สุ่มให้</p>
       <p class="msg" id="pdfMsg" role="status"></p>
       <div style="margin-top:12px"><button class="go" id="pdfGo" disabled>บันทึก PDF</button></div>
@@ -183,7 +190,7 @@ aside{position:sticky;top:14px}.tabs{display:flex;gap:6px;margin-bottom:10px}.ta
     <h2><i>5</i>ตรวจหลังพิมพ์</h2>
     <p>พิมพ์ตามกระดาษหรือยิงด้วยเครื่องสแกน USB แล้วโปรแกรมจะคำนวณ address กลับมาเทียบให้ รับได้ทั้ง private key, public key และ address</p>
     <input type="text" class="mono" id="vIn" aria-label="ข้อมูลจากกระดาษ" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="K… / L… / 6P… / 02… / bc1q…">
-    <div id="vPwBox" hidden style="margin-top:8px"><input type="password" id="vPw" aria-label="รหัสผ่าน BIP38" autocomplete="off" placeholder="รหัสผ่าน BIP38"></div>
+    <div id="vPwBox" hidden style="margin-top:8px"><span class="pw"><input type="password" spellcheck="false" autocapitalize="off" id="vPw" aria-label="รหัสผ่าน BIP38" autocomplete="off" placeholder="รหัสผ่าน BIP38"><button type="button" class="eye"></button></span></div>
     <div class="row" style="margin-top:10px"><button id="vGo">ตรวจ</button><button class="quiet" id="wipe">ล้างข้อมูลทั้งหมดในหน้านี้</button></div>
     <div class="msg" id="vOut" role="status"></div>
   </section>
@@ -384,7 +391,7 @@ const rand32 = () => crypto.getRandomValues(new Uint8Array(32));
 
 /* ── BIP38: ล็อก private key ด้วยรหัสผ่าน (scrypt N=16384 r=8 p=8 + AES-256) ── */
 function hmac(key, msg) { if (key.length > 64) key = sha256(key); const k = new Uint8Array(64); k.set(key); return sha256(cat(k.map(x => x ^ 0x5c), sha256(cat(k.map(x => x ^ 0x36), msg)))); }
-function pbkdf2(pw, salt, len) { const out = []; for (let i = 1; out.length * 32 < len; i++) out.push(hmac(pw, cat(salt, [0, 0, i >> 8, i & 255]))); return cat(...out).slice(0, len); }  // 1 รอบ ตามที่ scrypt กำหนด
+function pbkdf2(pw, salt, len) { const out = []; for (let i = 1; out.length * 32 < len; i++) out.push(hmac(pw, cat(salt, [i >>> 24, (i >>> 16) & 255, (i >>> 8) & 255, i & 255]))); return cat(...out).slice(0, len); }  // ตัวนับ 32 bit ตาม RFC 8018 · 1 รอบ ตามที่ scrypt กำหนด
 async function scrypt(pw, salt, Nn, r, p, len, tick) {
   const B = pbkdf2(pw, salt, p * 128 * r), n32 = 32 * r, dv = new DataView(B.buffer), V = new Uint32Array(Nn * n32), T = new Uint32Array(16);
   let X = new Uint32Array(n32), Y = new Uint32Array(n32);
@@ -418,8 +425,8 @@ async function scrypt(pw, salt, Nn, r, p, len, tick) {
     }
     for (let i = 0; i < n32; i++) dv.setUint32(at + i * 4, X[i], true);
   }
-  V.fill(0);
-  return pbkdf2(pw, B, len);
+  V.fill(0); X.fill(0); Y.fill(0); T.fill(0);                       // ล้างค่ากลางทันทีที่ใช้เสร็จ ไม่รอ garbage collector
+  const out = pbkdf2(pw, B, len); B.fill(0); return out;
 }
 /* AES-256 ทีละ block (S-box คำนวณสดจากนิยาม ไม่ต้องเชื่อตาราง) */
 const AES = (() => {
@@ -437,16 +444,17 @@ const AES = (() => {
 const b38key = (pw, salt, tick) => scrypt(utf8(pw.normalize('NFC')), salt, 16384, 8, 8, 64, tick);
 async function bip38enc(w, pw, tick) {
   const salt = dsha(utf8(w.legacy)).slice(0, 4), d = await b38key(pw, salt, tick), m = xor(w.priv, d.slice(0, 32)), k = d.slice(32);
-  return b58enc(cat([0x01, 0x42, 0xe0], salt, AES.enc(k, m.slice(0, 16)), AES.enc(k, m.slice(16))));
+  try { return b58enc(cat([0x01, 0x42, 0xe0], salt, AES.enc(k, m.slice(0, 16)), AES.enc(k, m.slice(16)))); }
+  finally { d.fill(0); m.fill(0); k.fill(0); }                       // ล้างกุญแจที่ได้จาก scrypt และ private key ที่ XOR แล้ว
 }
 /* กุญแจ 6P… ไม่ได้บอกเครือข่าย ผู้เรียกจึงต้องระบุ net ว่าจะแสดง address ของเครือข่ายไหน */
 async function bip38dec(s, pw, net, tick) {
   const b = b58dec(s); if (b.length !== 39 || b[0] !== 1 || b[1] !== 0x42) throw Error('รองรับเฉพาะ BIP38 แบบ non-EC (6P…)');
   if (b[2] !== 0xe0) throw Error('กุญแจนี้ไม่ใช่แบบ compressed ใช้กับ SegWit ไม่ได้');
-  const salt = b.slice(3, 7), d = await b38key(pw, salt, tick), k = d.slice(32);
-  const priv = xor(cat(AES.dec(k, b.slice(7, 23)), AES.dec(k, b.slice(23, 39))), d.slice(0, 32));
+  const salt = b.slice(3, 7), d = await b38key(pw, salt, tick), k = d.slice(32), x = cat(AES.dec(k, b.slice(7, 23)), AES.dec(k, b.slice(23, 39))), priv = xor(x, d.slice(0, 32));
+  d.fill(0); k.fill(0); x.fill(0);
   if (validKey(priv)) { const w = derive(priv, net); if (hex(dsha(utf8(w.legacy)).slice(0, 4)) === hex(salt)) return w; }
-  throw Error('รหัสผ่านไม่ถูกต้อง');
+  priv.fill(0); throw Error('รหัสผ่านไม่ถูกต้อง');                    // รหัสผิด: ล้างค่าที่ถอดได้ทิ้งด้วย
 }
 
 /* ── Self-test: เทียบกับ test vector ทางการทุกครั้งที่เปิดหน้า ── */
@@ -724,6 +732,130 @@ function sheet(o, d) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   ส่วนที่ 3.1 — ลายเทศกาลและโอกาสพิเศษ
+   ทุกลายใช้แค่ path / rect / circle / line ซึ่งส่วนที่ 4 แปลงเป็น PDF ได้
+   โครงเดียวกันทุกลาย: ภาพจาง ๆ หลังข้อความ + ลายโปรยทั้งแผ่น + แถบลวดลายขอบบนและล่าง
+   ═══════════════════════════════════════════════════════════════════ */
+const shp = (d, x, y, s, a, r = 0) => `<path transform="translate(${n2(x)} ${n2(y)})${r ? ` rotate(${n2(r)})` : ''} scale(${(+s).toFixed(3)})" d="${d}" ${a}/>`;
+const ell = (cx, cy, rx, ry) => `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}z`;
+const poly = (k, ro, ri) => 'M' + Array.from({ length: 2 * k }, (_, i) => { const a = Math.PI * i / k - Math.PI / 2, r = i & 1 ? ri : ro; return n2(r * Math.cos(a) * 100) / 100 + ' ' + n2(r * Math.sin(a) * 100) / 100; }).join('L') + 'z';
+const M = {
+  star: poly(5, .5, .2), spark: poly(4, .5, .12), heart: 'M0 .35C-.62 -.05 -.55 -.5 -.27 -.5C-.1 -.5 0 -.38 0 -.3C0 -.38 .1 -.5 .27 -.5C.55 -.5 .62 -.05 0 .35z',
+  snow: [0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), p = (x, y) => n2((x * c - y * s) * 100) / 100 + ' ' + n2((x * s + y * c) * 100) / 100; return `M${p(-.5, 0)}L${p(.5, 0)}M${p(.3, -.12)}L${p(.38, 0)}L${p(.3, .12)}M${p(-.3, -.12)}L${p(-.38, 0)}L${p(-.3, .12)}`; }).join(''),
+  burst: Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `M${n2(c * 15) / 100} ${n2(s * 15) / 100}L${n2(c * 46) / 100} ${n2(s * 46) / 100}`; }).join(''),
+  balloon: 'M0 -.5C.33 -.5 .42 -.18 .38 .02C.33 .28 .12 .42 0 .45C-.12 .42 -.33 .28 -.38 .02C-.42 -.18 -.33 -.5 0 -.5zM-.06 .52L.06 .52L0 .44z',
+  string: 'M0 .52Q.1 .7 0 .88Q-.1 1.06 0 1.24',
+  tree: 'M0 -.5L.26 -.14H.13L.36 .24H-.36L-.13 -.14H-.26z', trunk: 'M-.06 .24H.06V.4H-.06z',
+  bat: 'M0 -.08C.08 -.2 .18 -.2 .22 -.12C.3 -.22 .42 -.2 .5 -.08C.4 -.06 .36 .02 .32 .1C.26 .02 .18 .02 .12 .08C.08 .02 .04 .04 0 .1C-.04 .04 -.08 .02 -.12 .08C-.18 .02 -.26 .02 -.32 .1C-.36 .02 -.4 -.06 -.5 -.08C-.42 -.2 -.3 -.22 -.22 -.12C-.18 -.2 -.08 -.2 0 -.08z',
+  pumpkin: ell(-.18, .06, .2, .3) + ell(.18, .06, .2, .3) + ell(0, .06, .22, .32), stem: 'M-.04 -.24H.05L.1 -.42H.02z',
+  bowl: 'M-.48 .06H.48L.36 .3H-.36z', petals: 'M-.42 .06L-.31 -.24L-.2 .06zM-.21 .06L-.1 -.3L.01 .06zM0 .06L.11 -.3L.22 .06zM.2 .06L.31 -.24L.42 .06z', flame: 'M0 -.66C.07 -.55 .07 -.48 0 -.45C-.07 -.48 -.07 -.55 0 -.66z',
+  cloud: 'M-.46 .18H.46C.56 .18 .56 -.06 .38 -.06C.38 -.26 .14 -.3 .04 -.18C-.06 -.34 -.36 -.3 -.32 -.06C-.52 -.06 -.56 .18 -.46 .18z',
+  cap: 'M0 -.34L.5 -.12L0 .1L-.5 -.12z', capbase: 'M-.28 0V.2Q0 .34 .28 .2V0L0 .12z', tassel: 'M0 -.12L.36 -.04V.26',
+  leaf: 'M0 -.5C.3 -.3 .3 .3 0 .5C-.3 .3 -.3 -.3 0 -.5z',
+  pizza: 'M0 .5L-.38 -.3Q0 -.46 .38 -.3z', crust: 'M-.42 -.32Q0 -.52 .42 -.32',
+  gift: 'M-.4 -.18H.4V.42H-.4z', bow: 'M0 -.18C-.3 -.5 -.42 -.2 0 -.18C.42 -.2 .3 -.5 0 -.18z', ribbon: 'M0 -.18V.42M-.4 .06H.4',
+  lantern: ell(0, 0, .4, .32), caps: 'M-.2 -.4H.2V-.3H-.2zM-.2 .3H.2V.38H-.2z', ribs: 'M0 -.32V.32M-.2 -.28Q-.3 0 -.2 .28M.2 -.28Q.3 0 .2 .28', tail: 'M0 .38V.64',
+  jasmine: [0, 72, 144, 216, 288].map(a => { const c = Math.cos((a - 90) * Math.PI / 180), s = Math.sin((a - 90) * Math.PI / 180); return ell(n2(c * 27) / 100, n2(s * 27) / 100, .17, .17); }).join('')
+};
+/* แต่ละลายบอกแค่ 3 อย่าง: hero (ภาพใหญ่จาง ๆ), dot (ลายโปรย), edge (ลวดลายขอบ) */
+function festBg(g, R, o) {
+  let s = ''; const land = g.mode === 'land', cx = land ? g.tx + g.tw * .5 : g.w * .5, big = land ? Math.min(g.h * .86, g.tw * .95) : Math.min(g.h * .8, g.w * .62);
+  if (o.wash) s += o.wash(g, R);
+  if (o.hero) s += `<g opacity="${o.heroOp ?? .45}">${o.hero(cx, g.h * .5, big, R)}</g>`;
+  if (o.dot) { let d = ''; const n = Math.round(g.w * g.h / (o.den || 40)); for (let i = 0; i < n; i++) d += o.dot(R() * g.w, R() * g.h, (o.ds || 2.4) * (.65 + R() * .7), R, i); s += `<g opacity="${o.dotOp ?? .5}">${d}</g>`; }
+  if (o.edge) {
+    const sz = Math.min(g.m * .86, 4.4), st = sz * (o.gap || 1.75), n = Math.floor((g.w - sz) / st) + 1, x0 = (g.w - (n - 1) * st) / 2, seal = clamp(g.h * .075, 3.4, 4.6) - .6;
+    for (const top of [true, false]) for (let i = 0; i < n; i++) { const x = x0 + i * st; if (!top && Math.abs(x - g.w / 2) < seal + sz * .55) continue; s += o.edge(x, top ? g.m * .5 : g.h - g.m * .5, sz, R, top, i); }
+  }
+  if (o.frame) s += rect(1, 1, g.w - 2, g.h - 2, `fill="none" stroke="${o.frame}" stroke-width=".25"`);
+  return s;
+}
+const fest = (name, th, cat, colors, o) => ({ name, th, cat, f: 'ch', load: 3, veil: .62, ...colors, bg: (g, R) => festBg(g, R, o) });
+const pick = (R, a) => a[Math.floor(R() * a.length)];
+
+Object.assign(THEMES, {
+  btc: { name: 'Bitcoin', th: 'ส้มบิตคอยน์ (ค่าเริ่มต้น)', cat: 'base', base: '#f7931a', ink: '#1a0f00', sub: '#4a2600', code: ['#1a0f00', '#6a3000'], qr: '#1a0f00', inner: '#c2650a', f: 'ch', load: 3, veil: .55,
+    bg: (g, R) => { const land = g.mode === 'land', r = land ? Math.min(g.h * .44, g.tw * .48) : Math.min(g.h, g.w) * .4, cx = land ? g.tx + g.tw - r * .55 : g.w - r * .7, cy = land ? g.h * .62 : g.h * .55; let o = '';
+      for (let x = -g.h; x < g.w; x += 3.2) o += `M${n2(x)} ${n2(g.h)}L${n2(x + g.h)} 0`;
+      return path(o, 'fill="none" stroke="#ffa63d" stroke-width=".9" opacity=".55"') + circ(cx, cy, r, 'fill="#ffa940"') + circ(cx, cy, r * .86, 'fill="none" stroke="#e07f0c" stroke-width=".5"') + `<g transform="rotate(14 ${n2(cx)} ${n2(cy)})">${coin(cx - r * .62, cy - r * .62, r * 1.24, '#e07f0c', 3)}</g>` + rect(1.2, 1.2, g.w - 2.4, g.h - 2.4, 'fill="none" stroke="#1a0f00" stroke-width=".3"') + rect(2, 2, g.w - 4, g.h - 4, 'fill="none" stroke="#1a0f00" stroke-width=".12"'); } },
+
+  newyear: fest('ปีใหม่', 'พลุและดาว · ม.ค.', 'fest', { base: '#14213d', ink: '#ffe8a3', sub: '#f2c14e', code: ['#ffffff', '#f2c14e'], qr: '#14213d', inner: '#14213d', load: 4, veil: .55 }, {
+    hero: (x, y, s, R) => [[0, 0, 1, '#f2c14e'], [-.3, .18, .55, '#ff7aa2'], [.34, .2, .5, '#6ee7f2']].map(([dx, dy, k, c]) => shp(M.burst, x + dx * s, y + dy * s, s * k, `fill="none" stroke="${c}" stroke-width=".035"`)).join(''),
+    dot: (x, y, s, R) => R() < .55 ? shp(M.star, x, y, s * .7, `fill="${pick(R, ['#f2c14e', '#ffffff', '#ff7aa2'])}"`) : circ(x, y, s * .12, 'fill="#6ee7f2"'), den: 30, dotOp: .7,
+    edge: (x, y, s, R, top) => top ? shp(M.burst, x, y, s * 1.05, `fill="none" stroke="${pick(R, ['#f2c14e', '#ff7aa2', '#6ee7f2'])}" stroke-width=".07"`) : shp(M.star, x, y, s * .8, 'fill="#f2c14e"'), gap: 1.6 }),
+
+  children: fest('วันเด็ก', 'ลูกโป่งและดาว · ม.ค.', 'fest', { base: '#fff7d6', ink: '#1d3557', sub: '#c1121f', code: ['#1d3557', '#c1121f'], qr: '#1d3557', inner: '#2a9d8f', load: 2 }, {
+    hero: (x, y, s, R) => [[-.22, -.06, '#ef476f'], [0, -.14, '#ffd166'], [.22, -.04, '#06d6a0']].map(([dx, dy, c]) => shp(M.balloon, x + dx * s, y + dy * s, s * .36, `fill="${c}"`) + shp(M.string, x + dx * s, y + dy * s, s * .36, 'fill="none" stroke="#1d3557" stroke-width=".03"')).join(''),
+    dot: (x, y, s, R) => shp(M.star, x, y, s * .75, `fill="${pick(R, ['#ef476f', '#ffd166', '#06d6a0', '#118ab2'])}"`, R() * 72), den: 34, dotOp: .55,
+    edge: (x, y, s, R, top, i) => top ? shp(M.balloon, x, y - s * .05, s * .82, `fill="${['#ef476f', '#ffd166', '#06d6a0', '#118ab2'][i % 4]}"`) : shp(M.star, x, y, s * .85, `fill="${['#118ab2', '#ef476f', '#ffd166', '#06d6a0'][i % 4]}"`, i * 17) }),
+
+  cny: fest('ตรุษจีน', 'โคมแดงและเหรียญทอง · ม.ค./ก.พ.', 'fest', { base: '#b3121f', ink: '#ffe6a8', sub: '#f5c451', code: ['#fff4d6', '#f5c451'], qr: '#5c0910', inner: '#b3121f', f: 'tr', load: 4, veil: .5 }, {
+    hero: (x, y, s) => shp(M.lantern, x, y, s * .8, 'fill="#e0303c"') + shp(M.caps, x, y, s * .8, 'fill="#f5c451"') + shp(M.ribs, x, y, s * .8, 'fill="none" stroke="#f5c451" stroke-width=".02"') + shp(M.tail, x, y, s * .8, 'fill="none" stroke="#f5c451" stroke-width=".03"'),
+    dot: (x, y, s, R) => R() < .5 ? `<g>${circ(x, y, s * .45, 'fill="none" stroke="#f5c451" stroke-width=".25"')}${rect(x - s * .12, y - s * .12, s * .24, s * .24, 'fill="none" stroke="#f5c451" stroke-width=".2"')}</g>` : flower(x, y, s * .45, R() * 72, '#ffb3c1', '#f5c451', '#e0303c'), den: 36, dotOp: .5,
+    edge: (x, y, s, R, top) => top ? line(x, 0, x, y - s * .38, 'stroke="#f5c451" stroke-width=".18"') + shp(M.lantern, x, y, s, 'fill="#ff4d4d"') + shp(M.caps, x, y, s, 'fill="#f5c451"') + shp(M.tail, x, y, s, 'fill="none" stroke="#f5c451" stroke-width=".08"')
+      : circ(x, y, s * .42, 'fill="#f5c451"') + rect(x - s * .12, y - s * .12, s * .24, s * .24, 'fill="#b3121f"'), gap: 1.9, frame: '#f5c451' }),
+
+  valentine: fest('วาเลนไทน์', 'หัวใจ · 14 ก.พ.', 'fest', { base: '#ffe3ea', ink: '#7a0f2e', sub: '#b0244f', code: ['#5c0a22', '#c2185b'], qr: '#5c0a22', inner: '#c2185b', f: 'tr', load: 2, veil: .66 }, {
+    hero: (x, y, s) => shp(M.heart, x, y, s * .95, 'fill="#ff9fb6"') + shp(M.heart, x + s * .26, y - s * .2, s * .36, 'fill="#ff6f91"'),
+    dot: (x, y, s, R) => shp(M.heart, x, y, s, `fill="${pick(R, ['#ff6f91', '#ffb3c6', '#e5383b'])}"`, (R() - .5) * 40), den: 30, dotOp: .55,
+    edge: (x, y, s, R, top, i) => shp(M.heart, x, y + s * .05, s * .9, `fill="${i % 2 ? '#ff6f91' : '#c2185b'}"`) }),
+
+  pizza: fest('Pizza Day', 'วันพิซซ่าบิตคอยน์ · 22 พ.ค.', 'fest', { base: '#fff1d6', ink: '#7a2e00', sub: '#b5501a', code: ['#5a2000', '#c0392b'], qr: '#5a2000', inner: '#c0392b', load: 2, veil: .66 }, {
+    hero: (x, y, s) => shp(M.pizza, x, y, s * .9, 'fill="#ffd166"') + shp(M.crust, x, y, s * .9, 'fill="none" stroke="#c97b2a" stroke-width=".09"') + [[-.1, -.12], [.12, -.08], [0, .12], [-.04, -.28], [.16, -.26]].map(([a, b]) => circ(x + a * s * .9, y + b * s * .9, s * .055, 'fill="#c0392b"')).join(''),
+    dot: (x, y, s, R) => `<g transform="rotate(${n2(R() * 360)} ${n2(x)} ${n2(y)})">${shp(M.pizza, x, y, s, 'fill="#ffd166"')}${shp(M.crust, x, y, s, 'fill="none" stroke="#c97b2a" stroke-width=".1"')}${circ(x, y, s * .07, 'fill="#c0392b"')}</g>`, den: 40, dotOp: .55,
+    edge: (x, y, s, R, top, i) => rect(x - s * .5, y - s * .5, s * .5, s * .5, 'fill="#c0392b"') + rect(x, y, s * .5, s * .5, 'fill="#c0392b"'), gap: 1 }),
+
+  mother: fest('วันแม่', 'ดอกมะลิบนฟ้าคราม · 12 ส.ค.', 'fest', { base: '#dff1fb', ink: '#0b3d5c', sub: '#2a6f97', code: ['#0b3d5c', '#1d7a5a'], qr: '#0b3d5c', inner: '#2a6f97', f: 'tr', load: 2, veil: .64 }, {
+    hero: (x, y, s) => shp(M.leaf, x - s * .28, y + s * .16, s * .34, 'fill="#8fc9a8"', -50) + shp(M.leaf, x + s * .28, y + s * .18, s * .3, 'fill="#8fc9a8"', 55) + shp(M.jasmine, x, y, s * .7, 'fill="#ffffff" stroke="#9cc3d8" stroke-width=".01"') + circ(x, y, s * .06, 'fill="#ffe08a"'),
+    dot: (x, y, s, R) => shp(M.jasmine, x, y, s * .8, 'fill="#ffffff"', R() * 72) + circ(x, y, s * .08, 'fill="#ffe08a"'), den: 32, dotOp: .85,
+    edge: (x, y, s, R, top, i) => i % 3 === 1 ? shp(M.leaf, x, y, s * .8, 'fill="#5fa37c"', top ? 60 : -60) : shp(M.jasmine, x, y, s * .95, 'fill="#ffffff" stroke="#7fb3cf" stroke-width=".04"', i * 23) + circ(x, y, s * .1, 'fill="#f2c14e"'), gap: 1.45 }),
+
+  halloween: fest('ฮาโลวีน', 'ฟักทองและค้างคาว · 31 ต.ค.', 'fest', { base: '#1a1423', ink: '#ff9a1f', sub: '#c9a7ff', code: ['#ffffff', '#ff9a1f'], qr: '#1a1423', inner: '#5b2a86', load: 4, veil: .5 }, {
+    hero: (x, y, s) => circ(x, y - s * .06, s * .42, 'fill="#fff4c2"') + shp(M.bat, x - s * .1, y - s * .14, s * .42, 'fill="#1a1423"'),
+    dot: (x, y, s, R) => R() < .4 ? shp(M.bat, x, y, s * 1.2, 'fill="#c9a7ff"', (R() - .5) * 30) : circ(x, y, s * .1, 'fill="#ff9a1f"'), den: 34, dotOp: .5,
+    edge: (x, y, s, R, top) => top ? shp(M.bat, x, y, s * 1.15, 'fill="#c9a7ff"') : shp(M.pumpkin, x, y, s * 1.05, 'fill="#ff8a00" stroke="#1a1423" stroke-width=".04"') + shp(M.stem, x, y, s * 1.05, 'fill="#4caf50"'), gap: 1.9 }),
+
+  loy: fest('ลอยกระทง', 'จันทร์เต็มดวงเหนือสายน้ำ · พ.ย.', 'fest', { base: '#0d1b3d', ink: '#fff2c2', sub: '#9fc3ff', code: ['#ffffff', '#ffd36b'], qr: '#0d1b3d', inner: '#0d1b3d', f: 'tr', load: 4, veil: .48 }, {
+    wash: g => { let d = ''; for (let y = g.h * .7; y < g.h; y += 1.6) for (let x = 0; x < g.w; x += 6) d += `M${n2(x)} ${n2(y)}q1.5 -.6 3 0`; return path(d, 'fill="none" stroke="#3d6fb5" stroke-width=".16" opacity=".7"'); },
+    hero: (x, y, s) => circ(x, y - s * .08, s * .36, 'fill="#fff2c2"') + circ(x, y - s * .08, s * .42, 'fill="none" stroke="#fff2c2" stroke-width=".3" opacity=".5"'),
+    dot: (x, y, s, R) => y < 0 ? '' : shp(M.spark, x, y * .65, s * .6, 'fill="#ffd36b"'), den: 38, dotOp: .65,
+    edge: (x, y, s, R, top) => top ? shp(M.spark, x, y, s * .6, 'fill="#ffd36b"') : shp(M.bowl, x, y, s * 1.15, 'fill="#3f8f4f"') + shp(M.petals, x, y, s * 1.15, 'fill="#ffd9e6"') + line(x, y + s * .02, x, y - s * .45, 'stroke="#fff2c2" stroke-width=".22"') + shp(M.flame, x, y, s * 1.15, 'fill="#ffb627"'), gap: 2 }),
+
+  father: fest('วันพ่อ', 'ดอกพุทธรักษาบนสีเหลือง · 5 ธ.ค.', 'fest', { base: '#fff3c4', ink: '#5a3d00', sub: '#8a6100', code: ['#3d2a00', '#9a5b00'], qr: '#3d2a00', inner: '#8a6100', f: 'tr', load: 2, veil: .62 }, {
+    hero: (x, y, s) => shp(M.leaf, x - s * .22, y + s * .2, s * .42, 'fill="#9bc27b"', -35) + shp(M.leaf, x + s * .2, y + s * .24, s * .36, 'fill="#9bc27b"', 40) + flower(x, y - s * .04, s * .3, 10, '#ffb703', '#e85d04', '#e85d04'),
+    dot: (x, y, s, R) => flower(x, y, s * .4, R() * 72, '#ffc93c', '#f48c06', '#e85d04'), den: 40, dotOp: .5,
+    edge: (x, y, s, R, top, i) => i % 3 === 1 ? shp(M.leaf, x, y, s * .85, 'fill="#6a994e"', top ? 55 : -55) : flower(x, y, s * .46, i * 19, '#ffb703', '#e85d04', '#d45000'), gap: 1.5 }),
+
+  christmas: fest('คริสต์มาส', 'ต้นสนและเกล็ดหิมะ · 25 ธ.ค.', 'fest', { base: '#0f5132', ink: '#fff7e0', sub: '#ffd166', code: ['#ffffff', '#ffd166'], qr: '#0b3d26', inner: '#b3121f', load: 4, veil: .5 }, {
+    hero: (x, y, s) => shp(M.tree, x, y, s * .95, 'fill="#1f7a4d"') + shp(M.trunk, x, y, s * .95, 'fill="#8a5a2b"') + shp(M.star, x, y - s * .5, s * .2, 'fill="#ffd166"') + [[-.12, -.08, '#e63946'], [.1, .02, '#ffd166'], [-.06, .16, '#ffffff'], [.2, .18, '#e63946']].map(([a, b, c]) => circ(x + a * s, y + b * s, s * .035, `fill="${c}"`)).join(''),
+    dot: (x, y, s, R) => shp(M.snow, x, y, s, 'fill="none" stroke="#ffffff" stroke-width=".06"', R() * 60), den: 30, dotOp: .5,
+    edge: (x, y, s, R, top, i) => top ? line(x, 0, x, y - s * .3, 'stroke="#ffd166" stroke-width=".15"') + circ(x, y, s * .36, `fill="${i % 2 ? '#e63946' : '#ffd166'}"`) + rect(x - s * .1, y - s * .48, s * .2, s * .14, 'fill="#ffd166"') : shp(M.tree, x, y - s * .05, s * 1.05, 'fill="#2d9a63"') + shp(M.trunk, x, y - s * .05, s * 1.05, 'fill="#8a5a2b"'), gap: 1.6, frame: '#ffd166' }),
+
+  birthday: fest('วันเกิด', 'ลูกโป่งและกระดาษสี', 'occ', { base: '#fdf0ff', ink: '#4a1460', sub: '#9b2fae', code: ['#3a0f4c', '#d6336c'], qr: '#3a0f4c', inner: '#9b2fae', load: 2, veil: .64 }, {
+    hero: (x, y, s) => shp(M.gift, x, y + s * .06, s * .7, 'fill="#c77dff"') + shp(M.ribbon, x, y + s * .06, s * .7, 'fill="none" stroke="#ffd166" stroke-width=".07"') + shp(M.bow, x, y + s * .06, s * .7, 'fill="#ffd166"'),
+    dot: (x, y, s, R) => `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(s * .55)}" height="${n2(s * .22)}" fill="${pick(R, ['#d6336c', '#ffd166', '#4cc9f0', '#9b2fae', '#06d6a0'])}" transform="rotate(${n2(R() * 180)} ${n2(x)} ${n2(y)})"/>`, den: 18, dotOp: .7,
+    edge: (x, y, s, R, top, i) => top ? shp(M.balloon, x, y - s * .05, s * .85, `fill="${['#d6336c', '#ffd166', '#4cc9f0', '#9b2fae'][i % 4]}"`) : shp(M.gift, x, y, s * .8, `fill="${['#4cc9f0', '#d6336c', '#ffd166', '#9b2fae'][i % 4]}"`) + shp(M.ribbon, x, y, s * .8, 'fill="none" stroke="#ffffff" stroke-width=".08"'), gap: 1.6 }),
+
+  wedding: fest('แต่งงาน', 'แหวนคู่และใบไม้สีทอง', 'occ', { base: '#fbf7ef', ink: '#5b4a2e', sub: '#a8874a', code: ['#3e3220', '#8a6a2e'], qr: '#3e3220', inner: '#a8874a', f: 'tr', load: 2, veil: .62 }, {
+    hero: (x, y, s) => circ(x - s * .13, y, s * .24, 'fill="none" stroke="#c9a65a" stroke-width=".8"') + circ(x + s * .13, y, s * .24, 'fill="none" stroke="#c9a65a" stroke-width=".8"'),
+    dot: (x, y, s, R) => shp(M.leaf, x, y, s * .7, 'fill="#d8c08a"', R() * 180), den: 46, dotOp: .45,
+    edge: (x, y, s, R, top, i) => shp(M.leaf, x - s * .22, y, s * .62, 'fill="#c9a65a"', 60) + shp(M.leaf, x + s * .22, y, s * .62, 'fill="#c9a65a"', -60) + circ(x, y, s * .1, 'fill="#c9a65a"'), gap: 1.5, frame: '#c9a65a' }),
+
+  graduation: fest('รับปริญญา', 'หมวกบัณฑิตและดาว', 'occ', { base: '#16294d', ink: '#ffe08a', sub: '#c9d6f0', code: ['#ffffff', '#ffe08a'], qr: '#16294d', inner: '#16294d', f: 'tr', load: 4, veil: .5 }, {
+    hero: (x, y, s) => shp(M.cap, x, y, s * .8, 'fill="#2c4a86"') + shp(M.capbase, x, y, s * .8, 'fill="#2c4a86"') + shp(M.tassel, x, y, s * .8, 'fill="none" stroke="#ffe08a" stroke-width=".03"'),
+    dot: (x, y, s, R) => shp(M.star, x, y, s * .6, `fill="${pick(R, ['#ffe08a', '#c9d6f0'])}"`), den: 36, dotOp: .55,
+    edge: (x, y, s, R, top, i) => i % 2 ? shp(M.star, x, y, s * .7, 'fill="#ffe08a"') : shp(M.cap, x, y + s * .06, s, 'fill="#c9d6f0"') + shp(M.capbase, x, y + s * .06, s, 'fill="#c9d6f0"') + shp(M.tassel, x, y + s * .06, s, 'fill="none" stroke="#ffe08a" stroke-width=".06"'), gap: 1.6, frame: '#ffe08a' }),
+
+  newborn: fest('รับขวัญเด็ก', 'จันทร์เสี้ยว ก้อนเมฆ และดาว', 'occ', { base: '#e9f5ff', ink: '#2d4a6b', sub: '#5d7fa3', code: ['#2d4a6b', '#c06c84'], qr: '#2d4a6b', inner: '#5d7fa3', load: 2, veil: .66 }, {
+    hero: (x, y, s) => circ(x, y - s * .05, s * .32, 'fill="#ffe7a8"') + circ(x + s * .14, y - s * .14, s * .28, 'fill="#e9f5ff"') + shp(M.cloud, x - s * .05, y + s * .22, s * .55, 'fill="#ffffff"'),
+    dot: (x, y, s, R) => R() < .6 ? shp(M.star, x, y, s * .55, `fill="${pick(R, ['#ffd36b', '#f7a8c4', '#a8d8ff'])}"`) : shp(M.cloud, x, y, s * 1.1, 'fill="#ffffff"'), den: 34, dotOp: .75,
+    edge: (x, y, s, R, top, i) => i % 2 ? shp(M.star, x, y, s * .7, `fill="${top ? '#f7a8c4' : '#ffd36b'}"`) : shp(M.cloud, x, y, s * 1.1, 'fill="#ffffff" stroke="#a8c8e8" stroke-width=".04"'), gap: 1.6 })
+});
+/* หมวดของลายเดิม และลำดับในหน้าเลือก */
+Object.entries({ genesis: 'base', note: 'base', ink: 'base', hud: 'base', blue: 'base', aero: 'base', thai: 'base', songkran: 'fest' }).forEach(([k, c]) => THEMES[k].cat = c);
+const THEME_GROUPS = [['base', 'พื้นฐาน', ['btc', 'genesis', 'note', 'ink', 'hud', 'blue', 'aero', 'thai']], ['fest', 'เทศกาล', ['newyear', 'children', 'cny', 'valentine', 'songkran', 'pizza', 'mother', 'halloween', 'loy', 'father', 'christmas']], ['occ', 'โอกาสพิเศษ', ['birthday', 'wedding', 'graduation', 'newborn']]];
+
+/* ═══════════════════════════════════════════════════════════════════
    ส่วนที่ 4 — PDF แบบมีรหัสผ่าน
    แปลง SVG ของแผ่นพิมพ์เป็นคำสั่งเวกเตอร์ของ PDF โดยตรง ไม่ผ่าน canvas
    เข้ารหัส AES-256 ตาม ISO 32000-2 (Standard Security Handler, Revision 6)
@@ -879,7 +1011,7 @@ const DICE = {
   d16: { k: 16, need: 64, chars: '0123456789abcdef', bit: 4, help: 'ทอยลูกเต๋า 16 หน้าอย่างน้อย 64 ครั้ง ถ้าลูกเต๋าเป็นเลข 1–16 ให้ดูเลขตัวเล็กบนปุ่ม (10–15 = A–F, 16 = 0)' },
   coin: { k: 2, need: 256, chars: '01', bit: 1, help: 'โยนเหรียญอย่างน้อย 256 ครั้ง หัว = 1 ก้อย = 0' }
 };
-const S = { src: 'sys', net: 'main', rolls: { d6: '', d16: '', coin: '' }, mix: { d6: false, d16: false, coin: false, mouse: true }, w: null, proof: null, enc: '', show: false, theme: 'note', size: 'card', printed: false, ready: false };
+const S = { src: 'sys', net: 'main', rolls: { d6: '', d16: '', coin: '' }, mix: { d6: false, d16: false, coin: false, mouse: true }, w: null, proof: null, enc: '', show: false, theme: 'btc', size: 'card', printed: false, ready: false };
 const MOUSE_NEED = 512; let mouse = { log: '', n: 0, p: [] };
 
 /* ── ตรวจความผิดปกติของผลทอย ── จับเฉพาะกรณีที่แทบเป็นไปไม่ได้ ลูกเต๋าดี ๆ มีโอกาสโดนเตือนน้อยกว่า 1 ในล้าน ── */
@@ -895,6 +1027,9 @@ function anomaly(s, D) {
    ระบบ      : key = 32 byte จาก CSPRNG (สุ่มใหม่ถ้าอยู่นอกช่วง 1…n−1)
    สุ่มด้วยมือ : key = SHA-256(ลำดับที่บันทึก)          ← ทำซ้ำได้ด้วย sha256sum
    แบบผสม    : key = SHA-256(ลำดับที่บันทึก) XOR CSPRNG ── */
+/* ทิ้งกุญแจเดิม: เขียนทับ private key และค่าที่ใช้ทวน (SHA-256 ของผลทอย และค่าสุ่มของระบบ) เป็น 0 ก่อนปล่อย
+   ในโหมดผสม เอาสองค่านี้มา XOR กันได้ private key จึงต้องล้างด้วย ส่วน string ใน JavaScript ล้างไม่ได้ ต้องปิดเครื่อง */
+function dropKey() { if (S.w) S.w.priv.fill(0); if (S.proof) { if (S.proof.sha) S.proof.sha.fill(0); if (S.proof.sys) S.proof.sys.fill(0); } S.w = S.proof = null; }
 function generate() {
   $('genErr').textContent = '';
   try {
@@ -907,7 +1042,7 @@ function generate() {
       if (S.mix[S.src]) { pr.sys = rand32(); priv = xor(pr.sha, pr.sys); }
       if (!validKey(priv)) throw Error('ค่าที่ได้อยู่นอกช่วงของ secp256k1 ให้สุ่มใหม่');
     }
-    S.w = derive(priv, S.net); S.proof = pr; S.enc = ''; S.printed = false; newNoise(); clearPw(); clearPdfPw(); $('encMsg').textContent = '';
+    const w = derive(priv, S.net); dropKey(); S.w = w; S.proof = pr; S.enc = ''; S.printed = false; newNoise(); clearPw(); clearPdfPw(); $('encMsg').textContent = '';
     renderKey(); renderPaper(); $('secKey').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (e) { $('genErr').textContent = e.message; }
 }
@@ -970,11 +1105,30 @@ function renderKey() {
   $('proofBody').innerHTML = h;
 }
 on($('reveal'), 'click', () => { S.show = !S.show; renderKey(); renderPaper(); });
-const clearPw = () => { $('pw1').value = $('pw2').value = ''; };
+/* ── ปุ่มลูกตา ── แสดงหรือซ่อนรหัสผ่านทีละช่อง ล้างช่องเมื่อไรก็กลับเป็นซ่อนเสมอ ── */
+const EYE = ['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', '<path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'];
+function eye(id, show) { const i = $(id), b = i.nextElementSibling; i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.title = show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${EYE[+show]}</svg>`; }
+document.querySelectorAll('.pw input').forEach(i => { const b = i.nextElementSibling; eye(i.id, false);
+  on(b, 'mousedown', e => e.preventDefault());                       // ไม่ดึง focus ออกจากช่องที่กำลังพิมพ์
+  on(b, 'click', e => { e.preventDefault(); eye(i.id, i.type === 'password'); });   // กัน label เลือกข้อความทั้งช่อง ซึ่งพิมพ์ต่อแล้วจะทับรหัสเดิม
+});
+const clearPw = () => { $('pw1').value = $('pw2').value = ''; eye('pw1', false); eye('pw2', false); $('pwRisk').checked = false; pwCheck(); };
+/* ── ความแข็งแรงของรหัส BIP38 ── ไม่บังคับความยาว แต่บอกตรง ๆ ว่าเดาได้เร็วแค่ไหน
+   ตัวเลขเวลา: วัดจริงด้วย OpenSSL ได้ราว 0.2 วินาทีต่อการลอง 1 ครั้งต่อ CPU 1 คอร์ แล้วคิดเป็นเครื่อง 8 คอร์ */
+function pwSpace(pw) { const c = [...pw]; let n = 0; if (/\d/.test(pw)) n += 10; if (/[a-z]/.test(pw)) n += 26; if (/[A-Z]/.test(pw)) n += 26; if (/[\x20-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(pw)) n += 33; if (/[\u0e00-\u0e7f]/.test(pw)) n += 70; if (/[^\x20-\x7e\u0e00-\u0e7f]/.test(pw)) n += 100; return (new Set(c).size === 1 ? 1 : c.length) * Math.log10(n || 1); }   // log10 ของจำนวนแบบ
+const dur = s => s < 90 ? 'ไม่ถึง 2 นาที' : s < 5400 ? `${Math.round(s / 60)} นาที` : s < 172800 ? `${Math.round(s / 3600)} ชั่วโมง` : s < 3.2e7 ? `${Math.round(s / 86400)} วัน` : `${Math.round(s / 3.16e7).toLocaleString('en-US')} ปี`;
+function pwCheck() {
+  const pw = $('pw1').value, m = $('pwMeter'); $('pwRiskBox').hidden = true; if (!pw) { m.textContent = ''; return; }
+  const lg = pwSpace(pw), n = lg < 9 ? Math.round(10 ** lg).toLocaleString('en-US') + ' แบบ' : `ราว 10^${Math.floor(lg)} แบบ`, t = dur(10 ** lg * .2 / 8);
+  if (lg < 12) { $('pwRiskBox').hidden = false; m.className = 'msg ' + (lg < 8 ? 'err' : 'warn'); m.textContent = `เดาง่าย · มีเพียง ${n} คอมพิวเตอร์ 8 คอร์ทั่วไปลองครบได้ในราว ${t} และรหัสที่คนนิยม เช่น 1234 หรือวันเกิด จะถูกลองก่อนเสมอ`; }
+  else if (lg < 16) { m.className = 'msg warn'; m.textContent = `พอใช้ · ${n} เหมาะกับเหรียญมูลค่าไม่สูง`; }
+  else { m.className = 'msg good'; m.textContent = `แข็งแรง · ${n}`; }
+}
+on($('pw1'), 'input', () => { $('pwRisk').checked = false; pwCheck(); });   // เปลี่ยนรหัสแล้วต้องยืนยันความเสี่ยงใหม่
 let busy = false;
 on($('enc'), 'click', async () => {
   const m = $('encMsg'), pw = $('pw1').value, say = (t, c) => { m.className = 'msg ' + c; m.textContent = t; }; if (busy || !S.w) return;
-  if (pw.length < 10) return say('รหัสผ่านสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร', 'err'); if (pw !== $('pw2').value) return say('รหัสผ่านสองช่องไม่ตรงกัน', 'err');
+  if (!pw) return say('ใส่รหัสผ่านก่อน', 'err'); if (pwSpace(pw) < 12 && !$('pwRisk').checked) return say('รหัสนี้เดาง่าย ถ้ายังต้องการใช้ ให้ติ๊กยืนยันด้านบนก่อน', 'err'); if (pw !== $('pw2').value) return say('รหัสผ่านสองช่องไม่ตรงกัน', 'err');
   busy = true; $('enc').disabled = $('gen').disabled = $('net').disabled = $('pReal').disabled = true; const w = S.w;
   try {
     const e = await bip38enc(w, pw, f => say(`กำลังล็อก ${Math.round(f * 50)}%`, 'mut')), back = await bip38dec(e, pw, w.net, f => say(`กำลังถอดกลับเพื่อตรวจ ${50 + Math.round(f * 50)}%`, 'mut'));
@@ -999,7 +1153,13 @@ function renderPaper() {
 }
 function setSize(s) { S.size = s; document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === s)); fillCopies(); renderPaper(); }
 function fillCopies() { const m = maxCopies(S.size, $('page').value), c = Math.min(m, +$('copies').value || 1); $('copies').innerHTML = Array.from({ length: m }, (_, i) => `<option value="${i + 1}">${i ? `${i + 1} ใบเหมือนกัน` : '1 ใบ'}</option>`).join(''); $('copies').value = c; }
-$('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<button data-theme="${k}"><svg viewBox="0 0 85.6 54" aria-hidden="true">${outer('addr', 85.6, 54, k, { ...SPEC, stamp: '' })}</svg>${t.name}<small>${t.th}${t.load > 3 ? ' · ใช้หมึกมาก' : ''}</small></button>`).join('');
+const thumbs = {}, thumb = k => thumbs[k] = thumbs[k] || `<svg viewBox="0 0 85.6 54" aria-hidden="true">${outer('addr', 85.6, 54, k, { ...SPEC, stamp: '' })}</svg>`;   // วาดตัวอย่างเมื่อเปิดหมวดนั้นครั้งแรก
+let tgroup = 'base';
+function renderThemes() {
+  $('tgroup').innerHTML = THEME_GROUPS.map(([k, n, l]) => `<button data-tg="${k}" aria-pressed="${k === tgroup}">${n} (${l.length})</button>`).join('');
+  $('themes').innerHTML = THEME_GROUPS.find(x => x[0] === tgroup)[2].map(k => { const t = THEMES[k]; return `<button data-theme="${k}" aria-pressed="${k === S.theme}">${thumb(k)}${t.name}<small>${t.th}${t.load > 3 ? ' · ใช้หมึกมาก' : ''}</small></button>`; }).join('');
+}
+on($('tgroup'), 'click', e => { const b = e.target.closest('[data-tg]'); if (b) { tgroup = b.dataset.tg; renderThemes(); } });
 $('sizes').innerHTML = Object.entries(SIZES).map(([k, [w, h, n, t]]) => `<button data-size="${k}" title="${t}"><i style="width:${w * .42}px;height:${h * .42}px"></i>${n}<small>${w} × ${h} มม.</small></button>`).join('');
 on($('themes'), 'click', e => { const b = e.target.closest('[data-theme]'); if (b) setTheme(b.dataset.theme); });
 function setTheme(t) { S.theme = t; document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === t)); renderPaper(); }
@@ -1046,8 +1206,7 @@ async function doPrint(spec) {
 }
 /* ── บันทึก PDF ── ไม่มีรหัส = ไม่มีไฟล์ ── */
 const PWSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';                      // 32 ตัว ไม่มี I O 0 1 ที่อ่านสับสน = ตัวละ 5 bit พอดี
-const showPdfPw = v => { $('pdfEye').checked = v; $('pdf1').type = $('pdf2').type = v ? 'text' : 'password'; };
-on($('pdfEye'), 'change', () => showPdfPw($('pdfEye').checked));
+const showPdfPw = v => { eye('pdf1', v); eye('pdf2', v); };
 on($('pdfRnd'), 'click', () => { const c = [...crypto.getRandomValues(new Uint8Array(20))].map(b => PWSET[b & 31]).join(''); $('pdf1').value = $('pdf2').value = c.match(/.{5}/g).join('-'); showPdfPw(true); $('pdfMsg').className = 'msg warn'; $('pdfMsg').textContent = 'จดรหัสนี้ไว้ก่อนบันทึก โปรแกรมไม่เก็บไว้ให้ และห้ามเก็บไว้ที่เดียวกับไฟล์'; });
 const clearPdfPw = () => { $('pdf1').value = $('pdf2').value = ''; showPdfPw(false); $('pdfMsg').textContent = ''; };
 function pdfPwError(a, b) { return /[^\x20-\x7e]/.test(a) ? 'ใช้ได้เฉพาะตัวอักษรอังกฤษ ตัวเลข และสัญลักษณ์ เพื่อให้เปิดได้ทุกโปรแกรม' : a.length < 12 ? 'ต้องตั้งรหัสเปิดไฟล์อย่างน้อย 12 ตัวอักษร' : a.length > 100 ? 'รหัสยาวเกิน 100 ตัวอักษร' : a !== a.trim() ? 'ห้ามขึ้นต้นหรือลงท้ายด้วยช่องว่าง' : new Set(a).size < 6 ? 'รหัสเดาง่ายเกินไป ใช้ตัวอักษรให้หลากหลายกว่านี้' : a !== b ? 'รหัสสองช่องไม่ตรงกัน' : ''; }
@@ -1075,9 +1234,9 @@ on($('vGo'), 'click', async () => {
     else if (s.startsWith('6P')) { busy = true; $('vGo').disabled = true; cmp((await bip38dec(s, $('vPw').value, S.net, f => say(`กำลังถอดรหัส ${Math.round(f * 100)}%`, 'mut'))).address, 'กุญแจที่ล็อกนี้'); }
     else { const k = fromWIF(s); cmp(derive(k.priv, k.net).address, 'Private key นี้'); }
   } catch (e) { say(esc(e.message), 'err'); }
-  busy = false; $('vGo').disabled = false; $('vPw').value = ''; preflight();
+  busy = false; $('vGo').disabled = false; $('vPw').value = ''; eye('vPw', false); preflight();
 });
-function wipe() { document.title = 'SegWit Paper Wallet'; if (S.w) S.w.priv.fill(0); Object.assign(S, { w: null, proof: null, enc: '', show: false, printed: false, rolls: { d6: '', d16: '', coin: '' } }); mouse = { log: '', n: 0, p: [] }; noise.fill(0); newNoise(); clearPw(); clearPdfPw(); ['vIn', 'vPw', 'fLabel', 'fAmt', 'fMsg', 'fTo', 'fFrom', 'fNote', 'rolls'].forEach(i => $(i).value = ''); $('vPwBox').hidden = true; ['vOut', 'encMsg', 'print'].forEach(i => $(i).textContent = ''); document.querySelectorAll('.pre').forEach(c => c.checked = false); $('lock').open = $('proof').open = false; setSrc(S.src); renderKey(); renderPaper(); }
+function wipe() { document.title = 'SegWit Paper Wallet'; dropKey(); Object.assign(S, { enc: '', show: false, printed: false, rolls: { d6: '', d16: '', coin: '' } }); mouse = { log: '', n: 0, p: [] }; noise.fill(0); newNoise(); clearPw(); clearPdfPw(); eye('vPw', false); ['vIn', 'vPw', 'fLabel', 'fAmt', 'fMsg', 'fTo', 'fFrom', 'fNote', 'rolls'].forEach(i => $(i).value = ''); $('vPwBox').hidden = true; ['vOut', 'encMsg', 'print'].forEach(i => $(i).textContent = ''); document.querySelectorAll('.pre').forEach(c => c.checked = false); $('lock').open = $('proof').open = false; setSrc(S.src); renderKey(); renderPaper(); }
 on($('wipe'), 'click', () => { wipe(); $('vOut').className = 'msg good'; $('vOut').textContent = 'ล้างแล้ว ให้ปิด Tails ด้วย เพื่อล้าง RAM ทั้งหมด'; });
 on(window, 'beforeunload', e => { if (S.w && !S.printed) e.preventDefault(); });
 
@@ -1096,7 +1255,7 @@ on($('net'), 'change', () => { S.net = $('net').value; if (S.w) { const had = S.
   const warn = bad.length ? 'Self-test ไม่ผ่าน (' + bad.map(x => x.name).join(', ') + ') ห้ามใช้เครื่องนี้สร้างกุญแจ' : !isFile ? 'กำลังเปิดผ่านเว็บ จึงเป็นโหมดสาธิตเท่านั้น ห้ามเก็บเหรียญกับกุญแจที่สร้างจากหน้านี้ ให้ดาวน์โหลดไฟล์ไปเปิดบนเครื่องออฟไลน์' : '';
   $('alert').hidden = !warn; $('alert').textContent = warn;
   const t = thaiNow(); $('fDate').value = `${t.getUTCDate()} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][t.getUTCMonth()]} ${t.getUTCFullYear() + 543}`;
-  newNoise(); setSrc('sys'); S.size = 'card'; fillCopies(); document.querySelector('[data-theme=note]').setAttribute('aria-pressed', 'true'); setSize('card'); renderKey();
+  newNoise(); setSrc('sys'); S.size = 'card'; fillCopies(); renderThemes(); setSize('card'); renderKey();
   if (document.fonts) Promise.all(['400', '700'].map(w => document.fonts.load(`${w} 16px 'PW Sarabun'`, 'กขa'))).then(renderPaper, () => {});   // วัดความกว้างใหม่เมื่อฟอนต์พร้อม
 })();
 </script>

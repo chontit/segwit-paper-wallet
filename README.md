@@ -1,19 +1,22 @@
 # 📄 SegWit Paper Wallet
 
-![Version: v1.0.0](https://img.shields.io/badge/Version-v1.0.0-brightgreen)
+![Version: v1.1.0](https://img.shields.io/badge/Version-v1.1.0-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Security: Air-Gapped Only](https://img.shields.io/badge/Security-Air--Gapped_Only-red)
 ![Offline: 100%](https://img.shields.io/badge/Offline-100%25_No_CDN-blue)
 ![Address: bc1q](https://img.shields.io/badge/Address-Native_SegWit_bc1q-orange)
 ![Signed: PGP](https://img.shields.io/badge/Release-PGP_Signed-orange)
 
-[🇬🇧 English](#-english) | [🇹🇭 ภาษาไทย](#-ภาษาไทย)
+[🇬🇧 English](#-english) | [🇹🇭 ภาษาไทย](#-ภาษาไทย) | [📝 Changelog](CHANGELOG.md)
+
+> 🆕 **v1.1.0:** 23 designs for every festival and occasion, Bitcoin orange by default, and short BIP38 passwords with a strength meter.
+> **v1.1.0:** 23 ลายครบทุกเทศกาลและโอกาสพิเศษ ค่าเริ่มต้นสีส้มบิตคอยน์ และ BIP38 ใช้รหัสสั้นได้พร้อมตัววัดความแข็งแรง
 
 > 🌐 **Live Demo (Educational Purpose Only):**
 > [https://chontit.github.io/segwit-paper-wallet/](https://chontit.github.io/segwit-paper-wallet/)
 > ⚠️ *Never store coins on a key made on a website. The online version shows a red banner and disables real printing and PDF export.*
 
-![Eight designs](docs/preview-gallery.png)
+![23 designs](docs/preview-gallery.png)
 
 <sub>All images use SPECIMEN data, not real addresses · ภาพทั้งหมดใช้ข้อมูลตัวอย่าง ไม่ใช่ address จริง</sub>
 
@@ -26,10 +29,10 @@
 | | |
 |---|---|
 | **What it does** | Creates a single-address Bitcoin paper wallet, like bitaddress.org, but **Native SegWit (`bc1q…`)** |
-| **Form** | One HTML file, ~302 KB, no libraries, no internet. Thai fonts are embedded |
+| **Form** | One HTML file, ~328 KB, no libraries, no internet. Thai fonts are embedded |
 | **Entropy** | System CSPRNG, D6, D16, coins or mouse, with optional XOR mixing |
-| **Paper** | 8 designs, 5 sizes, A4/Letter. Folds so the private key is sealed inside |
-| **Protection** | Optional BIP38 lock · PDF export always AES-256 encrypted |
+| **Paper** | 23 designs (8 basic, 11 festivals, 4 occasions), Bitcoin orange by default. 5 sizes, A4/Letter. Folds so the private key is sealed inside |
+| **Protection** | Optional BIP38 lock · PDF export always AES-256 encrypted · 👁 show/hide passwords |
 | **Self-test** | 9 checks on every load. Key generation stays locked if any fails |
 | **Made for** | Tails OS (Tor Browser) or another offline computer with a modern browser |
 | **Interface** | Thai, with English technical terms |
@@ -116,6 +119,7 @@ You can rehearse this in 3D inside the app first.
 | **Protects** | The private key itself | Only the PDF file |
 | **On the printed paper** | Still locked (`6P…`) | Not locked. The key is readable |
 | **Required?** | Optional | Always, for PDF export |
+| **Minimum length** | None. Short PINs need a risk confirmation, and the app shows how fast they can be guessed | 12 characters |
 | **If forgotten** | Coins are lost | The file cannot be opened |
 
 - The browser's own **Save to PDF** is not password-protected. Use the app's PDF button instead.
@@ -137,8 +141,8 @@ You can rehearse this in 3D inside the app first.
 | 3,000 derivations (1,500 keys, mainnet + testnet) against `@noble/curves` and `@scure/btc-signer` | All match |
 | BIP38 official vectors, and decryption by the npm `bip38` library | All match |
 | 1,200 QR codes compared module by module with the npm `qrcode` library | All match |
-| 170 printed sheets (PDF output, every design and size), QR codes decoded again | All readable |
-| 80 encrypted PDFs (every design and size) opened in PDFium, QR codes decoded again | All readable |
+| 470 printed sheets (A4 + Letter, every design and size), QR codes decoded again | All readable |
+| 230 encrypted PDFs (every design and size) opened in PDFium, QR codes decoded again | All readable |
 | One sample also opened in qpdf, Poppler, MuPDF and pdf.js | Right password opens, wrong or empty is refused |
 | 3,332 Thai letter combinations per font against HarfBuzz | All match |
 
@@ -148,7 +152,7 @@ Browser tests ran on Firefox 140 ESR, the base of Tor Browser, with fingerprint 
 
 ### ⚠️ Known limits
 
-- The encrypted PDF module has had no external review yet. See [AUDIT-RESPONSE.md](AUDIT-RESPONSE.md).
+- Reviewed only by an AI (Gemini, five rounds), not by a professional security auditor. See [AUDIT-RESPONSE.md](AUDIT-RESPONSE.md).
 - JavaScript cannot reliably erase secrets from memory. Shut Tails down after use.
 - PDF export supports Thai and Latin text only, not emoji or `₿`.
 - Printing the public key outside removes the hash layer that hides it, so it is off by default.
@@ -174,7 +178,7 @@ sha256sum -c SHA256SUMS                     # must say "SegWit-Paper-Wallet.html
 
 | File | SHA-256 |
 |---|---|
-| `SegWit-Paper-Wallet.html` (v1.0.0) | `9344cbe29163b9dfa024fa9b9b18bb06ea90eba3c1fe920398f047eea67a8ed7` |
+| `SegWit-Paper-Wallet.html` (v1.1.0) | `58146a5fa32342666e526a614aae8b146fdcef3065a6ebd3c6b4fac643b8a21f` |
 
 Windows PowerShell: `Get-FileHash .\SegWit-Paper-Wallet.html -Algorithm SHA256`
 
@@ -197,10 +201,10 @@ Windows PowerShell: `Get-FileHash .\SegWit-Paper-Wallet.html -Algorithm SHA256`
 | | |
 |---|---|
 | **ทำอะไร** | สร้าง Bitcoin paper wallet แบบ address เดียว คล้าย bitaddress.org แต่เป็น **Native SegWit (`bc1q…`)** |
-| **รูปแบบ** | ไฟล์ HTML ไฟล์เดียว ราว 302 KB ไม่มีไลบรารี ไม่ใช้อินเทอร์เน็ต ฝังฟอนต์ไทยในตัว |
+| **รูปแบบ** | ไฟล์ HTML ไฟล์เดียว ราว 328 KB ไม่มีไลบรารี ไม่ใช้อินเทอร์เน็ต ฝังฟอนต์ไทยในตัว |
 | **แหล่งสุ่ม** | ระบบ (CSPRNG), ลูกเต๋า D6, D16, เหรียญ หรือเมาส์ และผสมแบบ XOR ได้ |
-| **กระดาษ** | 8 ลาย 5 ขนาด ทั้ง A4 และ Letter พับแล้วกุญแจอยู่ในซอง |
-| **การป้องกัน** | ล็อก BIP38 ได้ · ไฟล์ PDF เข้ารหัส AES-256 เสมอ |
+| **กระดาษ** | 23 ลาย (พื้นฐาน 8 เทศกาล 11 โอกาสพิเศษ 4) ค่าเริ่มต้นเป็นสีส้มบิตคอยน์ 5 ขนาด ทั้ง A4 และ Letter พับแล้วกุญแจอยู่ในซอง |
+| **การป้องกัน** | ล็อก BIP38 ได้ · ไฟล์ PDF เข้ารหัส AES-256 เสมอ · ปุ่ม 👁 แสดง/ซ่อนรหัสผ่าน |
 | **ทดสอบตัวเอง** | 9 รายการทุกครั้งที่เปิด ถ้าไม่ผ่านจะสร้างกุญแจไม่ได้ |
 | **ออกแบบมาเพื่อ** | Tails OS (Tor Browser) หรือเครื่องออฟไลน์ที่มีเบราว์เซอร์รุ่นใหม่ |
 
@@ -274,6 +278,7 @@ printf '%s' '143625…' | sha256sum     # ได้ private key แบบ hex �
 | **ป้องกัน** | ตัว private key | เฉพาะไฟล์ PDF |
 | **บนกระดาษที่พิมพ์** | ยังล็อกอยู่ (`6P…`) | ไม่ล็อก อ่านกุญแจได้เลย |
 | **บังคับไหม** | ไม่บังคับ | บังคับเมื่อบันทึก PDF |
+| **ความยาวขั้นต่ำ** | ไม่กำหนด รหัสสั้นต้องติ๊กยืนยันความเสี่ยง และโปรแกรมบอกว่าเดาได้เร็วแค่ไหน | 12 ตัวอักษร |
 | **ถ้าลืม** | เหรียญหายถาวร | เปิดไฟล์ไม่ได้ |
 
 - **Save to PDF** ของเบราว์เซอร์ไม่มีรหัสผ่าน ให้ใช้ปุ่มบันทึก PDF ในโปรแกรมแทน
@@ -295,8 +300,8 @@ printf '%s' '143625…' | sha256sum     # ได้ private key แบบ hex �
 | คำนวณ 3,000 รายการ (1,500 กุญแจ ทั้ง mainnet และ testnet) เทียบ `@noble/curves` และ `@scure/btc-signer` | ตรงทั้งหมด |
 | BIP38 กับ test vector ทางการ และถอดด้วยไลบรารี `bip38` ของ npm | ตรงทั้งหมด |
 | QR 1,200 ภาพ เทียบทีละช่องกับไลบรารี `qrcode` ของ npm | ตรงทั้งหมด |
-| แผ่นพิมพ์ 170 แผ่น (เป็น PDF ครบทุกลาย ทุกขนาด) แล้วอ่าน QR กลับ | อ่านได้ครบ |
-| PDF เข้ารหัส 80 ไฟล์ (ครบทุกลาย ทุกขนาด) เปิดด้วย PDFium แล้วอ่าน QR กลับ | อ่านได้ครบ |
+| แผ่นพิมพ์ 470 แผ่น (A4 และ Letter ครบทุกลาย ทุกขนาด) แล้วอ่าน QR กลับ | อ่านได้ครบ |
+| PDF เข้ารหัส 230 ไฟล์ (ครบทุกลาย ทุกขนาด) เปิดด้วย PDFium แล้วอ่าน QR กลับ | อ่านได้ครบ |
 | ไฟล์ตัวอย่าง 1 ไฟล์ เปิดด้วย qpdf, Poppler, MuPDF และ pdf.js | รหัสถูกเปิดได้ รหัสผิดหรือว่างเปิดไม่ได้ |
 | อักษรไทย 3,332 รูปแบบต่อฟอนต์ เทียบ HarfBuzz | ตรงทั้งหมด |
 
@@ -306,7 +311,7 @@ printf '%s' '143625…' | sha256sum     # ได้ private key แบบ hex �
 
 ### ⚠️ ข้อจำกัด
 
-- ส่วนสร้าง PDF เข้ารหัสยังไม่มีบุคคลภายนอกตรวจ ดู [AUDIT-RESPONSE.md](AUDIT-RESPONSE.md)
+- ตรวจโดย AI (Gemini 5 รอบ) เท่านั้น ยังไม่ได้ตรวจโดยผู้เชี่ยวชาญด้านความปลอดภัย ดู [AUDIT-RESPONSE.md](AUDIT-RESPONSE.md)
 - JavaScript ลบข้อมูลลับออกจากหน่วยความจำได้ไม่แน่นอน ต้องปิดเครื่อง Tails หลังใช้
 - PDF รองรับเฉพาะอักษรไทยและละติน ไม่รองรับ emoji และ `₿`
 - การพิมพ์ Public Key ไว้ด้านนอกทำให้เสียชั้น hash ที่ซ่อนไว้ จึงไม่ได้เปิดเป็นค่าเริ่มต้น
@@ -330,7 +335,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS      # ต้องขึ้น Good sign
 sha256sum -c SHA256SUMS                     # ต้องขึ้น SegWit-Paper-Wallet.html: OK
 ```
 
-SHA-256 ของ v1.0.0: `9344cbe29163b9dfa024fa9b9b18bb06ea90eba3c1fe920398f047eea67a8ed7`
+SHA-256 ของ v1.1.0: `58146a5fa32342666e526a614aae8b146fdcef3065a6ebd3c6b4fac643b8a21f`
 
 ### ❓ แก้ปัญหา
 
